@@ -6,7 +6,7 @@ use App\Http\Controllers\Panel\ExperienceController;
 use App\Http\Controllers\Panel\MediaController;
 use App\Http\Controllers\Panel\MenuItemController;
 use App\Http\Controllers\Panel\PageController as PanelPageController;
-use App\Http\Controllers\Panel\ProjectController;
+use App\Http\Controllers\Panel\PortfolioProjectController;
 use App\Http\Controllers\Panel\ServiceController;
 use App\Http\Controllers\Panel\SettingsController;
 use App\Http\Controllers\Panel\TestimonialController;
@@ -51,7 +51,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         // CMS: todo lo que antes estaba en data.tsx
         foreach ([
             'pages' => PanelPageController::class,
-            'projects' => ProjectController::class,
+            'portfolio' => PortfolioProjectController::class,
             'services' => ServiceController::class,
             'experiences' => ExperienceController::class,
             'testimonials' => TestimonialController::class,

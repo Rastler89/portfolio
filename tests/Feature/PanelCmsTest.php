@@ -28,13 +28,13 @@ class PanelCmsTest extends TestCase
 
     public function test_every_section_of_the_panel_renders(): void
     {
-        foreach (['pages', 'projects', 'services', 'experiences', 'testimonials', 'menu'] as $section) {
+        foreach (['pages', 'portfolio', 'services', 'experiences', 'testimonials', 'menu'] as $section) {
             $this->get("/panel/{$section}")->assertOk()->assertInertia(fn (Assert $p) => $p->component('Panel/Crud/Index'));
             $this->get("/panel/{$section}/create")->assertOk()->assertInertia(fn (Assert $p) => $p->component('Panel/Crud/Form'));
         }
 
         $this->get('/panel/settings')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Panel/Crud/Form'));
-        $this->get('/panel/projects/'.CmsProject::first()->id.'/edit')->assertOk()
+        $this->get('/panel/portfolio/'.CmsProject::first()->id.'/edit')->assertOk()
             ->assertInertia(fn (Assert $p) => $p->where('values.title', 'Isister')->where('values.cover.url', '/isister.png'));
     }
 
@@ -62,7 +62,7 @@ class PanelCmsTest extends TestCase
         Storage::fake('public');
         $cover = $this->postJson('/panel/media', ['file' => UploadedFile::fake()->image('c.png')])->json('id');
 
-        $this->post('/panel/projects', [
+        $this->post('/panel/portfolio', [
             'title' => 'Nidoria',
             'slug' => '',
             'excerpt' => 'Red social de nidos',
@@ -101,7 +101,7 @@ class PanelCmsTest extends TestCase
     {
         $project = CmsProject::where('slug', 'isister')->firstOrFail();
 
-        $this->put("/panel/projects/{$project->id}", [
+        $this->put("/panel/portfolio/{$project->id}", [
             'title' => 'Isister', 'slug' => 'isister-app', 'status' => 'published', 'type' => 'web',
             'technologies' => [], 'sections' => [],
         ])->assertSessionHasNoErrors();
@@ -113,7 +113,7 @@ class PanelCmsTest extends TestCase
     {
         app()->setLocale('es');
 
-        $this->post('/panel/projects', ['title' => '', 'status' => 'published', 'type' => 'web', 'demo_url' => 'no-es-url'])
+        $this->post('/panel/portfolio', ['title' => '', 'status' => 'published', 'type' => 'web', 'demo_url' => 'no-es-url'])
             ->assertSessionHasErrors(['title' => 'El campo título es obligatorio.']);
     }
 
@@ -190,7 +190,7 @@ class PanelCmsTest extends TestCase
     {
         auth()->logout();
 
-        $this->get('/panel/projects')->assertRedirect('/panel/login');
+        $this->get('/panel/portfolio')->assertRedirect('/panel/login');
         $this->postJson('/panel/media', [])->assertUnauthorized();
     }
 }

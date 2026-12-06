@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 /**
  * @extends ResourceController<CmsProject>
  */
-class ProjectController extends ResourceController
+class PortfolioProjectController extends ResourceController
 {
     protected function model(): string
     {
@@ -24,7 +24,7 @@ class ProjectController extends ResourceController
 
     protected function routeName(): string
     {
-        return 'panel.projects';
+        return 'panel.portfolio';
     }
 
     protected function labels(): array
