@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@import 'swiper/css';
+@import 'swiper/css/pagination';
+@import 'swiper/css/scrollbar';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../js';
+
+/* Paleta de la web original (tailwind.config.ts de Next.js) */
+@theme {
+    --color-secondary: #2196f3;
+    --color-tertiary: #815fbf;
+    --color-darkBg: #252440;
+}
+
+@utility bg-gradient-cover {
+    background-image: linear-gradient(90.21deg, rgba(170, 54, 124, 0.5) -5.91%, rgba(74, 47, 189, 0.5) 111.58%);
+}
+
+@utility text-balance {
+    text-wrap: balance;
+}
+
+/*
+ * Compatibilidad con Tailwind v3, con el que se diseñó la web: el color de
+ * borde por defecto era gray-200 (en v4 es currentColor).
+ */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentcolor);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+html,
+body {
+    background-color: #1f1934;
+    color: #fff;
+}
+
+main {
+    background: #393a47;
+    height: 100vh;
+    height: 100dvh;
+}
+
+.swiper-horizontal > .swiper-pagination-bullets .swiper-pagination-bullet,
+.swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet {
+    background-color: #f5741c;
+}

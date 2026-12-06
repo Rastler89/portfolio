@@ -1,0 +1,15 @@
+# Solo para probar en local la misma imagen de producción:
+#
+#   cp .env.example .env.docker   (y rellena APP_KEY y contraseñas)
+#   docker compose --env-file .env.docker -f docker-compose.yml -f compose.local.yml up -d --build
+#
+# Publica la app en http://localhost:8080 y MySQL en localhost:33060.
+# Dokploy no usa este archivo.
+
+services:
+  app:
+    ports:
+      - "8080:8080"
+  mysql:
+    ports:
+      - "33060:3306"
