@@ -56,15 +56,23 @@ class ImportDataTsxSeeder extends Seeder
 
     private function pages(): void
     {
+        // Páginas fijas de la web: su diseño está en React; el panel edita título y SEO.
         $pages = [
-            'home' => ['Inicio', 'Página de inicio de Rastler'],
-            'about-me' => ['Acerca de mi', 'Trayectoria profesional de Rastler'],
-            'services' => ['Servicios', 'Servicios ofrecidos por Rastler'],
-            'portfolio' => ['Portfolio', 'Proyectos desarrollados por Rastler'],
+            ['home', 'Inicio', '', 'Página de inicio de Rastler'],
+            ['about-me', 'Acerca de mi', 'about-me', 'Trayectoria profesional de Rastler'],
+            ['services', 'Servicios', 'services', 'Servicios ofrecidos por Rastler'],
+            ['portfolio', 'Portfolio', 'portfolio', 'Proyectos desarrollados por Rastler'],
         ];
 
-        foreach ($pages as $key => [$title, $description]) {
+        foreach ($pages as $i => [$key, $title, $slug, $description]) {
             CmsPage::updateOrCreate(['key' => $key], [
+                'title' => $title,
+                'slug' => $slug,
+                'template' => $key,
+                'is_system' => true,
+                'status' => ContentStatus::Published,
+                'published_at' => now(),
+                'sort_order' => $i + 1,
                 'seo_title' => $title,
                 'seo_description' => $description,
             ]);

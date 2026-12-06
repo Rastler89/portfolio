@@ -58,3 +58,32 @@ main {
 .swiper-pagination-horizontal.swiper-pagination-bullets .swiper-pagination-bullet {
     background-color: #f5741c;
 }
+
+/* Contenido Markdown de las páginas creadas desde el panel */
+.page-content {
+    @apply space-y-5 text-base leading-relaxed text-slate-200 md:text-lg;
+}
+.page-content h2 {
+    @apply pt-4 text-2xl font-bold text-secondary md:text-3xl;
+}
+.page-content h3 {
+    @apply pt-2 text-xl font-semibold md:text-2xl;
+}
+.page-content a {
+    @apply text-secondary underline underline-offset-4 hover:text-white;
+}
+.page-content ul {
+    @apply list-disc space-y-1 pl-6;
+}
+.page-content ol {
+    @apply list-decimal space-y-1 pl-6;
+}
+.page-content blockquote {
+    @apply border-l-4 border-tertiary pl-4 text-slate-300 italic;
+}
+.page-content code {
+    @apply rounded bg-white/10 px-1.5 py-0.5 text-sm;
+}
+.page-content img {
+    @apply rounded-lg shadow-lg;
+}

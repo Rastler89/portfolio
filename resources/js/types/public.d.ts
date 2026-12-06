@@ -17,6 +17,10 @@ export type Seo = {
 
 export type CmsPage = {
     key: string;
+    title: string;
+    path: string;
+    template: string;
+    body_html?: string;
     headline: string | null;
     intro: string | null;
     seo: Seo;
