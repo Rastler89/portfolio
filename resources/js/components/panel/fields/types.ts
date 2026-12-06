@@ -11,6 +11,8 @@ export type FieldSchema = {
         | 'select'
         | 'icon'
         | 'month'
+        | 'date'
+        | 'color'
         | 'image'
         | 'lines'
         | 'tags'
@@ -21,6 +23,7 @@ export type FieldSchema = {
     rows?: number;
     max?: number;
     prefix?: string;
+    step?: string;
     options?: { value: string; label: string }[];
     suggestions?: string[];
     add_label?: string;

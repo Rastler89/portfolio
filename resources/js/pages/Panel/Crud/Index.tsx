@@ -1,9 +1,10 @@
 import { Card } from '@/components/panel/ui';
+import { formatDate, money } from '@/lib/format';
 import { Icon } from '@/lib/icons';
 import { Head, Link } from '@inertiajs/react';
 import { Check, ExternalLink, Lock, Plus } from 'lucide-react';
 
-type Column = { key: string; label: string; type?: 'title' | 'link' | 'status' | 'bool' | 'image' | 'icon' | 'datetime' };
+type Column = { key: string; label: string; type?: 'title' | 'link' | 'status' | 'bool' | 'image' | 'icon' | 'datetime' | 'date' | 'money' | 'color' | 'progress' | 'link_label' };
 type Row = { id: number; edit_url: string; locked?: boolean } & Record<string, unknown>;
 
 type Props = {
@@ -48,6 +49,35 @@ function Cell({ column, row }: { column: Column; row: Row }) {
             return value ? <img src={String(value)} alt="" className="h-10 w-16 rounded object-cover" /> : <div className="h-10 w-16 rounded bg-white/5" />;
         case 'icon':
             return <Icon name={(value as string) ?? null} size={18} strokeWidth={1.5} className="text-secondary" />;
+        case 'date':
+            return <span className="whitespace-nowrap text-slate-300">{formatDate(value as string)}</span>;
+        case 'money':
+            return <span className="font-medium whitespace-nowrap tabular-nums">{money(value as number)}</span>;
+        case 'color':
+            return <span className="block h-5 w-5 rounded-full border border-white/20" style={{ background: (value as string) || 'transparent' }} />;
+        case 'progress': {
+            const p = value as { value: number; max: number; label: string };
+            const pct = Math.min(100, Math.round((p.value / p.max) * 100));
+            return (
+                <div className="w-36">
+                    <div className="mb-1 flex justify-between text-xs text-slate-300">
+                        <span>{p.label}</span>
+                        <span>{pct} %</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-white/10">
+                        <div className={`h-1.5 rounded-full ${pct < 20 ? 'bg-red-400' : 'bg-emerald-400'}`} style={{ width: `${pct}%` }} />
+                    </div>
+                </div>
+            );
+        }
+        case 'link_label': {
+            const l = value as { href: string; label: string };
+            return (
+                <Link href={l.href} className="text-sm text-secondary hover:underline">
+                    {l.label}
+                </Link>
+            );
+        }
         case 'datetime':
             return <span className="text-slate-400">{value ? dateFormat.format(new Date(String(value))) : '—'}</span>;
         default:

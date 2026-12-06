@@ -125,6 +125,14 @@ export default function FieldRenderer({ field, id, value, error, errors = {}, er
                 </select>
             );
             break;
+        case 'color':
+            control = (
+                <div className="flex items-center gap-3">
+                    <input id={id} type="color" value={String(value || '#60a5fa')} onChange={(e) => onChange(e.target.value)} className="h-10 w-16 cursor-pointer rounded border border-white/10 bg-transparent" />
+                    <span className="font-mono text-sm text-slate-400">{String(value || '')}</span>
+                </div>
+            );
+            break;
         case 'icon':
             control = <IconField value={(value as string) ?? null} onChange={onChange} />;
             break;
@@ -135,13 +143,13 @@ export default function FieldRenderer({ field, id, value, error, errors = {}, er
             control = <TagsField id={id} value={(value as string[]) ?? []} onChange={onChange} suggestions={field.suggestions} />;
             break;
         case 'number':
-            control = <Input id={id} type="number" min={0} value={value === null || value === undefined ? '' : String(value)} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />;
+            control = <Input id={id} type="number" min={0} step={field.step ?? '1'} value={value === null || value === undefined ? '' : String(value)} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />;
             break;
         default: {
             const input = (
                 <Input
                     id={id}
-                    type={field.type === 'month' ? 'month' : field.type === 'email' ? 'email' : field.type === 'url' ? 'url' : 'text'}
+                    type={field.type === 'month' ? 'month' : field.type === 'date' ? 'date' : field.type === 'email' ? 'email' : field.type === 'url' ? 'url' : 'text'}
                     required={field.required}
                     maxLength={field.max}
                     value={String(value ?? '')}
