@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
         // Lazy loading, asignación masiva y atributos inexistentes fallan en
         // local y en tests; en producción no.
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // El panel es privado: no necesita SSR ni que lo indexen.
+        Inertia::withoutSsr(['panel', 'panel/*']);
 
         $this->configureRateLimiting();
         $this->configureHealthCheck();

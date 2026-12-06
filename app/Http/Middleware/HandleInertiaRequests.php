@@ -39,6 +39,13 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'site' => fn () => $this->site($request),
+            'auth' => [
+                'user' => fn () => $request->user()?->only('id', 'name', 'email'),
+            ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
         ];
     }
 

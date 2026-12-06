@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Panel\Auth\LoginController;
+use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PortfolioController;
@@ -23,6 +25,18 @@ Route::get('/project/{slug}', [PortfolioController::class, 'show'])->name('proje
 |--------------------------------------------------------------------------
 | Panel privado (/panel)
 |--------------------------------------------------------------------------
-| Pendiente: autenticación y pantallas del CMS, Impresión 3D, Desarrollo Web
-| y Facturación.
+| Un único usuario (tú). No hay registro: el usuario se crea con
+| `php artisan rastler:user`.
 */
+
+Route::prefix('panel')->name('panel.')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('login', [LoginController::class, 'create'])->name('login');
+        Route::post('login', [LoginController::class, 'store'])->name('login.store');
+    });
+
+    Route::middleware('auth')->group(function () {
+        Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+        Route::get('/', DashboardController::class)->name('dashboard');
+    });
+});

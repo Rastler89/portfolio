@@ -95,10 +95,18 @@ export type Site = {
     counters: Counter[];
 };
 
+export type AuthUser = {
+    id: number;
+    name: string;
+    email: string;
+};
+
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             site: Site;
+            auth: { user: AuthUser | null };
+            flash: { success: string | null; error: string | null };
         };
     }
 }
