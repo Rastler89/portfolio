@@ -78,6 +78,16 @@ abstract class ResourceController extends Controller
         $record->fill($data)->save();
     }
 
+    /**
+     * Botones extra en la cabecera del listado.
+     *
+     * @return list<array{label: string, href: string, method?: string}>
+     */
+    protected function actions(): array
+    {
+        return [];
+    }
+
     /** @return Builder<TModel> */
     protected function query(): Builder
     {
@@ -144,6 +154,7 @@ abstract class ResourceController extends Controller
                 ...$this->row($record),
             ]),
             'create_url' => route($this->routeName().'.create', absolute: false),
+            'actions' => $this->actions(),
         ]);
     }
 

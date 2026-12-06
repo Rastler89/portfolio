@@ -8,7 +8,7 @@ use App\Models\PrintOrder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Guarda pedidos con sus líneas, recalcula importes y mueve el stock.
+ * Guarda pedidos con sus líneas y recalcula importes y coste estimado.
  */
 final class OrderService
 {
@@ -102,34 +102,10 @@ final class OrderService
         ]);
     }
 
-    /**
-     * Al entregar un pedido se descuenta una sola vez el filamento usado.
-     * Si se cancela después, se devuelve.
-     */
     private function applyStatusSideEffects(PrintOrder $order, ?string $previous): void
     {
         if ($order->status === 'delivered' && ! $order->delivered_at) {
             $order->forceFill(['delivered_at' => now()])->save();
-        }
-
-        $shouldBeDeducted = in_array($order->status, ['delivered'], true);
-
-        if ($shouldBeDeducted && ! $order->stock_deducted_at) {
-            $this->moveStock($order, -1);
-            $order->forceFill(['stock_deducted_at' => now()])->save();
-        } elseif (! $shouldBeDeducted && $order->stock_deducted_at && $order->status === 'cancelled') {
-            $this->moveStock($order, 1);
-            $order->forceFill(['stock_deducted_at' => null])->save();
-        }
-    }
-
-    private function moveStock(PrintOrder $order, int $direction): void
-    {
-        foreach ($order->items()->whereNotNull('material_id')->get() as $item) {
-            $grams = (int) round(((int) $item->grams_used) * (float) $item->quantity);
-            if ($grams > 0) {
-                Material::whereKey($item->material_id)->increment('stock_grams', $direction * $grams);
-            }
         }
     }
 }

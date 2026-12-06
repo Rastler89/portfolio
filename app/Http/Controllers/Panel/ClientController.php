@@ -23,18 +23,20 @@ class ClientController extends ResourceController
 
     protected function labels(): array
     {
-        return ['plural' => 'Clientes', 'singular' => 'cliente', 'new' => 'Nuevo cliente', 'created' => 'Cliente creado.', 'description' => 'Compartidos por Impresión 3D, Desarrollo web y facturación.'];
+        return ['plural' => 'Clientes y submarcas', 'singular' => 'cliente', 'new' => 'Nuevo cliente', 'created' => 'Cliente creado.', 'description' => 'Clientes externos y tus submarcas propias, con sus proyectos web y de impresión.'];
     }
 
     protected function query(): Builder
     {
-        return Client::query()->withCount(['printOrders', 'devProjects'])->orderBy('name');
+        return Client::query()->withCount(['printOrders', 'devProjects'])
+            ->orderByRaw("type = 'brand' desc")->orderBy('name');
     }
 
     protected function columns(): array
     {
         return [
             ['key' => 'name', 'label' => 'Cliente', 'type' => 'title'],
+            ['key' => 'kind', 'label' => 'Tipo'],
             ['key' => 'tax_id', 'label' => 'NIF'],
             ['key' => 'email', 'label' => 'Email'],
             ['key' => 'phone', 'label' => 'Teléfono'],
@@ -46,6 +48,7 @@ class ClientController extends ResourceController
     {
         return [
             ...$record->only(['name', 'tax_id', 'email', 'phone']),
+            'kind' => Client::TYPES[$record->type] ?? $record->type,
             'work' => trim(($record->print_orders_count ? "{$record->print_orders_count} pedidos 3D " : '').($record->dev_projects_count ? "{$record->dev_projects_count} webs" : '')),
         ];
     }
@@ -59,9 +62,9 @@ class ClientController extends ResourceController
     {
         return [
             ['title' => 'Cliente', 'fields' => [
-                ['name' => 'name', 'label' => 'Nombre', 'type' => 'text', 'required' => true, 'hint' => 'Como lo llamas tú (persona o nombre comercial).'],
+                ['name' => 'name', 'label' => 'Nombre', 'type' => 'text', 'required' => true, 'hint' => 'Como lo llamas tú (persona, empresa o submarca).'],
                 ['name' => 'type', 'label' => 'Tipo', 'type' => 'select', 'options' => [
-                    ['value' => 'individual', 'label' => 'Particular'], ['value' => 'company', 'label' => 'Empresa o autónomo'],
+                    ['value' => 'individual', 'label' => 'Particular'], ['value' => 'company', 'label' => 'Empresa o autónomo'], ['value' => 'brand', 'label' => 'Submarca de Rastler (propia)'],
                 ]],
                 ['name' => 'email', 'label' => 'Email', 'type' => 'email'],
                 ['name' => 'phone', 'label' => 'Teléfono', 'type' => 'text'],
@@ -92,7 +95,7 @@ class ClientController extends ResourceController
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', 'in:individual,company'],
+            'type' => ['required', 'in:individual,company,brand'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'notes' => ['nullable', 'string', 'max:5000'],

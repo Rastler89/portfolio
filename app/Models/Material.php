@@ -6,20 +6,26 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Bobina de filamento o botella de resina, con su stock en gramos.
+ * Tipo de filamento (o resina) con su precio. No lleva stock: el precio por
+ * kg puede actualizarse solo leyendo la página del producto (product_url).
  */
 class Material extends Model
 {
-    public const TYPES = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'Resina', 'Otro'];
+    public const TYPES = ['PLA', 'PLA+', 'PLA Silk', 'PLA Matte', 'PETG', 'ABS', 'ASA', 'TPU', 'Nylon', 'PC', 'Resina', 'Otro'];
 
-    protected $fillable = ['name', 'type', 'brand', 'color', 'color_hex', 'cost_per_kg', 'initial_grams', 'stock_grams', 'supplier_id', 'is_active'];
+    protected $fillable = [
+        'name', 'type', 'brand', 'color', 'color_hex', 'cost_per_kg', 'spool_grams', 'product_url',
+        'auto_update_price', 'last_spool_price', 'price_checked_at', 'price_check_error', 'supplier_id', 'is_active',
+    ];
 
     protected function casts(): array
     {
         return [
             'cost_per_kg' => 'decimal:2',
-            'initial_grams' => 'integer',
-            'stock_grams' => 'integer',
+            'spool_grams' => 'integer',
+            'last_spool_price' => 'decimal:2',
+            'price_checked_at' => 'datetime',
+            'auto_update_price' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

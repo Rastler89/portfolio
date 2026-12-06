@@ -5,10 +5,9 @@ import { Head, Link } from '@inertiajs/react';
 import { Calculator, ClipboardList, Plus, Receipt } from 'lucide-react';
 
 type Props = {
-    totals: { income: number; expenses: number; profit: number; pending: number; margin: number; filament_kg: number };
+    totals: { income: number; expenses: number; profit: number; pending: number; margin: number; active_orders: number };
     pipeline: { status: string; label: string; count: number }[];
     upcoming: { id: number; number: string; title: string; client: string | null; status: string; due_on: string | null; total: number }[];
-    low_stock: { id: number; name: string; color_hex: string | null; stock_grams: number }[];
     monthly: { month: string; income: number; expenses: number }[];
 };
 
@@ -40,7 +39,7 @@ function MonthlyChart({ data }: { data: Props['monthly'] }) {
     );
 }
 
-export default function PrintDashboard({ totals, pipeline, upcoming, low_stock, monthly }: Props) {
+export default function PrintDashboard({ totals, pipeline, upcoming, monthly }: Props) {
     return (
         <>
             <Head title="Impresora 3D · Rastler" />
@@ -68,7 +67,7 @@ export default function PrintDashboard({ totals, pipeline, upcoming, low_stock, 
                 <Stat label="Beneficio" value={money(totals.profit)} tone={totals.profit >= 0 ? 'blue' : 'red'} hint="Cobrado − gastos" />
                 <Stat label="Por cobrar" value={money(totals.pending)} tone="amber" />
                 <Stat label="Margen sobre coste" value={money(totals.margin)} hint="Cobrado − coste estimado" />
-                <Stat label="Filamento" value={`${num(totals.filament_kg)} kg`} />
+                <Stat label="Pedidos en marcha" value={num(totals.active_orders)} />
             </div>
 
             <div className="grid gap-6 xl:grid-cols-3">
@@ -115,21 +114,8 @@ export default function PrintDashboard({ totals, pipeline, upcoming, low_stock, 
                 </Card>
             </div>
 
-            {low_stock.length > 0 && (
-                <Card title="Bobinas a punto de acabarse" className="mt-6">
-                    <div className="flex flex-wrap gap-3">
-                        {low_stock.map((m) => (
-                            <Link key={m.id} href={`/panel/print/materials/${m.id}/edit`} className="flex items-center gap-2 rounded-lg bg-red-500/10 px-3 py-2 text-sm hover:bg-red-500/20">
-                                <span className="h-3 w-3 rounded-full" style={{ background: m.color_hex ?? '#888' }} />
-                                {m.name} · <b>{m.stock_grams} g</b>
-                            </Link>
-                        ))}
-                    </div>
-                </Card>
-            )}
-
             <p className="mt-6 flex items-center gap-2 text-xs text-slate-500">
-                <ClipboardList size={14} /> Un pedido cuenta como cobrado al marcarlo «Cobrado»; el filamento se descuenta al marcarlo «Entregado».
+                <ClipboardList size={14} /> Un pedido cuenta como cobrado al marcarlo «Cobrado». Los de tus submarcas márcalos «Sin cobro».
             </p>
         </>
     );

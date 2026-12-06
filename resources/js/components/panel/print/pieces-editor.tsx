@@ -127,12 +127,12 @@ export default function PiecesEditor({ pieces, onChange, printers, materials, de
                                     ))}
                                 </select>
                             </Mini>
-                            <Mini label="Bobina">
+                            <Mini label="Filamento">
                                 <select className={selectClass} value={piece.material_id} onChange={(e) => update(index, { material_id: e.target.value })}>
                                     <option value="">—</option>
                                     {materials.map((m) => (
                                         <option key={m.id} value={m.id}>
-                                            {m.name} ({m.stock_grams} g)
+                                            {m.name} · {money(m.cost_per_kg)}/kg
                                         </option>
                                     ))}
                                 </select>

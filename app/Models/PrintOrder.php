@@ -47,7 +47,6 @@ class PrintOrder extends Model
             'due_on' => 'date',
             'paid_at' => 'date',
             'delivered_at' => 'datetime',
-            'stock_deducted_at' => 'datetime',
             'shipping_amount' => 'decimal:2',
             'subtotal' => 'decimal:2',
             'tax_total' => 'decimal:2',

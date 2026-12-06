@@ -87,6 +87,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
             Route::resource('orders', OrderController::class)->except('show');
             Route::patch('orders/{order}/state', [OrderController::class, 'patch'])->name('orders.state');
             Route::resource('printers', PrinterController::class)->except('show')->parameters(['printers' => 'record']);
+            Route::post('materials/update-prices', [MaterialController::class, 'updatePrices'])->name('materials.prices');
             Route::resource('materials', MaterialController::class)->except('show')->parameters(['materials' => 'record']);
             Route::resource('designs', DesignController::class)->except('show')->parameters(['designs' => 'record']);
         });

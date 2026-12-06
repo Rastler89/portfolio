@@ -20,6 +20,9 @@ trait SelectOptions
     /** @return list<array{value: string, label: string}> */
     protected function clientOptions(): array
     {
-        return $this->options(Client::orderBy('name')->pluck('name', 'id')->all(), 'Sin cliente');
+        $clients = Client::orderByRaw("type = 'brand' desc")->orderBy('name')->get(['id', 'name', 'type'])
+            ->mapWithKeys(fn (Client $c) => [$c->id => $c->type === 'brand' ? "{$c->name} (submarca)" : $c->name])->all();
+
+        return $this->options($clients, 'Sin cliente');
     }
 }

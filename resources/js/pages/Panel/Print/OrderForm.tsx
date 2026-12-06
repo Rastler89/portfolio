@@ -21,7 +21,6 @@ type Order = {
     shipping_amount: number;
     total: number;
     estimated_cost: number;
-    stock_deducted: boolean;
     items: Piece[];
 };
 
@@ -167,7 +166,6 @@ export default function OrderForm({ order, printers, materials, designs, clients
                             <Field label="Canal" htmlFor="channel">
                                 <Select id="channel" value={form.data.channel} onChange={(v) => form.setData('channel', v)} options={channels} />
                             </Field>
-                            {order?.stock_deducted && <p className="text-xs text-slate-400">El filamento de este pedido ya se descontó del inventario.</p>}
                         </div>
                     </Card>
 

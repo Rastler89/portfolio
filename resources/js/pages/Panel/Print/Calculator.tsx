@@ -66,7 +66,7 @@ export default function Calculator({ printers, materials, designs, clients, sett
                     {!materials.length && (
                         <>
                             {' '}
-                            Y <a href="/panel/print/materials/create" className="underline">una bobina</a> para el material.
+                            Y <a href="/panel/print/materials/create" className="underline">un filamento</a> para el material.
                         </>
                     )}
                 </div>

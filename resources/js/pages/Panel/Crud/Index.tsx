@@ -1,7 +1,7 @@
 import { Card } from '@/components/panel/ui';
 import { formatDate, money } from '@/lib/format';
 import { Icon } from '@/lib/icons';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Check, ExternalLink, Lock, Plus } from 'lucide-react';
 
 type Column = { key: string; label: string; type?: 'title' | 'link' | 'status' | 'bool' | 'image' | 'icon' | 'datetime' | 'date' | 'money' | 'color' | 'progress' | 'link_label' };
@@ -12,6 +12,7 @@ type Props = {
     columns: Column[];
     rows: Row[];
     create_url: string;
+    actions?: { label: string; href: string; method?: 'post' | 'get' }[];
 };
 
 const statusLabels: Record<string, [string, string]> = {
@@ -85,7 +86,7 @@ function Cell({ column, row }: { column: Column; row: Row }) {
     }
 }
 
-export default function CrudIndex({ labels, columns, rows, create_url }: Props) {
+export default function CrudIndex({ labels, columns, rows, create_url, actions = [] }: Props) {
     return (
         <>
             <Head title={`${labels.plural} · Rastler`} />
@@ -94,12 +95,24 @@ export default function CrudIndex({ labels, columns, rows, create_url }: Props) 
                     <h1 className="text-3xl font-bold">{labels.plural}</h1>
                     {labels.description && <p className="text-slate-400">{labels.description}</p>}
                 </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                {actions.map((a) => (
+                    <button
+                        key={a.href}
+                        type="button"
+                        onClick={() => (a.method === 'post' ? router.post(a.href, {}, { preserveScroll: true }) : router.get(a.href))}
+                        className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
+                    >
+                        {a.label}
+                    </button>
+                ))}
                 <Link
                     href={create_url}
                     className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-secondary px-4 py-2 text-sm font-medium text-white transition hover:bg-secondary/85"
                 >
                     <Plus size={16} /> {labels.new}
                 </Link>
+                </div>
             </div>
 
             <Card className="overflow-x-auto p-0!">

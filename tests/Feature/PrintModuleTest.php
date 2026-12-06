@@ -29,7 +29,7 @@ class PrintModuleTest extends TestCase
 
         $this->actingAs(User::factory()->create());
         $this->printer = Printer::create(['name' => 'Bambu Lab A1', 'purchase_price' => 299, 'power_watts' => 95, 'lifetime_hours' => 4320, 'spare_parts_cost' => 140]);
-        $this->material = Material::create(['name' => 'PLA negro', 'type' => 'PLA', 'cost_per_kg' => 23, 'initial_grams' => 1000, 'stock_grams' => 1000]);
+        $this->material = Material::create(['name' => 'PLA negro', 'type' => 'PLA', 'cost_per_kg' => 23]);
     }
 
     public function test_cost_formula_matches_the_example_calculator(): void
@@ -59,7 +59,7 @@ class PrintModuleTest extends TestCase
         }
     }
 
-    public function test_order_lifecycle_totals_stock_and_billing(): void
+    public function test_order_lifecycle_totals_and_billing(): void
     {
         $client = Client::create(['name' => 'Jorge']);
 
@@ -83,21 +83,14 @@ class PrintModuleTest extends TestCase
         $this->assertSame('8.00', $order->estimated_cost);
 
         $this->patch("/panel/print/orders/{$order->id}/state", ['status' => 'delivered']);
-        $this->assertSame(800, $this->material->fresh()->stock_grams);
-
-        // Entregar dos veces no descuenta dos veces.
-        $this->patch("/panel/print/orders/{$order->id}/state", ['status' => 'delivered']);
-        $this->assertSame(800, $this->material->fresh()->stock_grams);
+        $this->assertNotNull($order->fresh()->delivered_at);
 
         $this->patch("/panel/print/orders/{$order->id}/state", ['billing_status' => 'paid']);
         $this->assertNotNull($order->fresh()->paid_at);
 
         $this->get('/panel/print')->assertInertia(fn (Assert $p) => $p
             ->where('totals.income', 23)
-            ->where('totals.filament_kg', 0.8));
-
-        $this->patch("/panel/print/orders/{$order->id}/state", ['status' => 'cancelled']);
-        $this->assertSame(1000, $this->material->fresh()->stock_grams);
+            ->where('totals.active_orders', 0));
     }
 
     public function test_orders_need_at_least_one_piece(): void

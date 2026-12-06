@@ -11,7 +11,7 @@ export type PrintSettings = {
 };
 
 export type PrinterOption = { id: number; name: string; power_watts: number; wear_per_hour: number };
-export type MaterialOption = { id: number; name: string; type: string; color_hex: string | null; cost_per_kg: number; stock_grams: number };
+export type MaterialOption = { id: number; name: string; type: string; color_hex: string | null; cost_per_kg: number };
 
 export type CostBreakdown = {
     material: number;

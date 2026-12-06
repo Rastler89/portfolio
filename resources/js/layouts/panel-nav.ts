@@ -37,7 +37,7 @@ export const navigation: (NavItem | NavGroup)[] = [
             { label: 'Pedidos', href: '/panel/print/orders', icon: ClipboardList },
             { label: 'Calculadora', href: '/panel/print/calculator', icon: Calculator },
             { label: 'Diseños', href: '/panel/print/designs', icon: FolderKanban },
-            { label: 'Inventario', href: '/panel/print/materials', icon: Package },
+            { label: 'Filamentos', href: '/panel/print/materials', icon: Package },
             { label: 'Impresoras', href: '/panel/print/printers', icon: Printer },
         ],
     },

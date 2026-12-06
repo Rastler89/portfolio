@@ -8,12 +8,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Cliente compartido por Impresión 3D, Desarrollo web y Facturación.
+ * Cliente compartido por Impresión 3D, Desarrollo web y Facturación. Puede
+ * ser externo o una submarca propia de Rastler (type = brand).
  */
 class Client extends Model
 {
     use HasUuidColumn;
     use SoftDeletes;
+
+    public const TYPES = ['individual' => 'Particular', 'company' => 'Empresa', 'brand' => 'Submarca propia'];
 
     protected $fillable = [
         'type', 'name', 'legal_name', 'tax_id', 'email', 'phone',

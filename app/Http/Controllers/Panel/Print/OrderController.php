@@ -77,7 +77,6 @@ class OrderController extends Controller
                 'shipping_amount' => (float) $order->shipping_amount,
                 'total' => (float) $order->total,
                 'estimated_cost' => (float) $order->estimated_cost,
-                'stock_deducted' => $order->stock_deducted_at !== null,
                 'items' => $order->items->map(fn (PrintOrderItem $i) => [
                     'description' => $i->description,
                     'quantity' => (float) $i->quantity,
