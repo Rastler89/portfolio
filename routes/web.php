@@ -2,7 +2,14 @@
 
 use App\Http\Controllers\Panel\Auth\LoginController;
 use App\Http\Controllers\Panel\DashboardController;
+use App\Http\Controllers\Panel\ExperienceController;
+use App\Http\Controllers\Panel\MediaController;
+use App\Http\Controllers\Panel\MenuItemController;
 use App\Http\Controllers\Panel\PageController as PanelPageController;
+use App\Http\Controllers\Panel\ProjectController;
+use App\Http\Controllers\Panel\ServiceController;
+use App\Http\Controllers\Panel\SettingsController;
+use App\Http\Controllers\Panel\TestimonialController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PageController;
@@ -40,7 +47,22 @@ Route::prefix('panel')->name('panel.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
-        Route::resource('pages', PanelPageController::class)->except('show');
+
+        // CMS: todo lo que antes estaba en data.tsx
+        foreach ([
+            'pages' => PanelPageController::class,
+            'projects' => ProjectController::class,
+            'services' => ServiceController::class,
+            'experiences' => ExperienceController::class,
+            'testimonials' => TestimonialController::class,
+            'menu' => MenuItemController::class,
+        ] as $name => $controller) {
+            Route::resource($name, $controller)->except('show')->parameters([$name => 'record']);
+        }
+
+        Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('media', [MediaController::class, 'store'])->name('media.store');
     });
 });
 

@@ -1,9 +1,13 @@
 import MotionTransition from './transition-component';
 
-const AvatarServices = () => {
+import type { Image } from '@/types/public';
+
+const AvatarServices = ({ image }: { image?: Image | null }) => {
+    if (!image) return null;
+
     return (
         <MotionTransition position="right" className="bottom-0 left-0 hidden md:absolute md:inline-block">
-            <img src="/services1.png" width="300" height="300" className="h-auto w-96" alt="Servicios" />
+            <img src={image.url} width="300" height="300" className="h-auto w-96" alt={image.alt ?? ''} />
         </MotionTransition>
     );
 };

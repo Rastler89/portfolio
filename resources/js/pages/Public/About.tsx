@@ -12,14 +12,16 @@ type Props = {
 };
 
 export default function About({ page, experience }: Props) {
+    const c = page?.content ?? {};
+
     return (
         <>
             <SeoHead seo={page?.seo} fallbackTitle="Acerca de mi" />
             <TransitionPage />
             <ContainerPage>
-                <Avatar />
+                <Avatar image={c.image} />
                 <h1 className="text-center text-2xl leading-tight md:mt-10 md:text-left md:text-5xl">
-                    Toda mi <span className="font-bold text-secondary">trayectoria profesional</span>
+                    {c.heading} <span className="font-bold text-secondary">{c.heading_highlight}</span>
                 </h1>
                 <CounterServices />
                 <Timeline experience={experience} />

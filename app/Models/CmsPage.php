@@ -29,7 +29,7 @@ class CmsPage extends Model
     ];
 
     protected $fillable = [
-        'key', 'title', 'slug', 'template', 'is_system', 'headline', 'intro', 'body',
+        'key', 'title', 'slug', 'template', 'is_system', 'headline', 'intro', 'body', 'content',
         'status', 'published_at', 'sort_order', 'seo_title', 'seo_description', 'og_media_id', 'noindex',
     ];
 
@@ -38,6 +38,7 @@ class CmsPage extends Model
         return [
             'status' => ContentStatus::class,
             'is_system' => 'boolean',
+            'content' => 'array',
             'noindex' => 'boolean',
             'published_at' => 'datetime',
         ];

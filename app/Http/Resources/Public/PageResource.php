@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Public;
 
+use App\Cms\PageTemplates;
 use App\Models\CmsPage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,15 +25,14 @@ class PageResource extends JsonResource
             'template' => $this->template,
             'headline' => $this->headline,
             'intro' => $this->intro,
-            // Markdown convertido en el servidor; el HTML crudo que se escriba se elimina.
-            'body_html' => $this->when(
-                $this->template === CmsPage::TEMPLATE_CUSTOM,
-                fn () => Str::markdown((string) $this->body, ['html_input' => 'strip', 'allow_unsafe_links' => false]),
-            ),
+            // HTML del editor visual, ya limpiado al guardar (App\Support\RichText).
+            'body_html' => $this->when($this->template === CmsPage::TEMPLATE_CUSTOM, fn () => (string) $this->body),
+            // Textos e imágenes editables de las páginas fijas.
+            'content' => $this->when($this->is_system, fn () => PageTemplates::resolve($this->template, $this->content)),
             'seo' => [
                 'title' => $this->seo_title ?: $this->title,
                 'description' => $this->seo_description
-                    ?: ($this->body ? Str::limit(trim(strip_tags(Str::markdown($this->body))), 155) : null),
+                    ?: ($this->body ? Str::limit(trim(html_entity_decode(strip_tags($this->body))), 155) : null),
                 'og_image' => $this->ogImage?->url(),
                 'noindex' => $this->noindex,
             ],

@@ -1,10 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ExternalLink, FileText, LayoutDashboard, LogOut } from 'lucide-react';
+import { Briefcase, ExternalLink, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Settings, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const navigation = [
-    { label: 'Escritorio', href: '/panel', icon: LayoutDashboard, match: (url: string) => url === '/panel' },
-    { label: 'Páginas', href: '/panel/pages', icon: FileText, match: (url: string) => url.startsWith('/panel/pages') },
+    { label: 'Escritorio', href: '/panel', icon: LayoutDashboard },
+    { label: 'Páginas', href: '/panel/pages', icon: FileText },
+    { label: 'Proyectos', href: '/panel/projects', icon: FolderKanban },
+    { label: 'Servicios', href: '/panel/services', icon: Wrench },
+    { label: 'Experiencia', href: '/panel/experiences', icon: Briefcase },
+    { label: 'Testimonios', href: '/panel/testimonials', icon: MessageSquareQuote },
+    { label: 'Menú', href: '/panel/menu', icon: Menu },
+    { label: 'Ajustes', href: '/panel/settings', icon: Settings },
 ];
 
 const PanelLayout = ({ children }: { children: ReactNode }) => {
@@ -21,11 +27,11 @@ const PanelLayout = ({ children }: { children: ReactNode }) => {
                     Rastler <span className="text-secondary">Panel</span>
                 </Link>
                 <nav className="flex-1 space-y-1 px-3">
-                    {navigation.map(({ label, href, icon: Icon, match }) => (
+                    {navigation.map(({ label, href, icon: Icon }) => (
                         <Link
                             key={href}
                             href={href}
-                            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${match(url) ? 'bg-secondary text-white' : 'text-slate-300 hover:bg-white/10'}`}
+                            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${(href === '/panel' ? url === href : url.startsWith(href)) ? 'bg-secondary text-white' : 'text-slate-300 hover:bg-white/10'}`}
                         >
                             <Icon size={18} strokeWidth={1.5} />
                             {label}

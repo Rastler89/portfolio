@@ -26,11 +26,11 @@ class PanelPagesTest extends TestCase
         $this->actingAs($this->user)->get('/panel/pages')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Panel/Pages/Index')
-                ->has('pages', 4)
-                ->where('pages.0.title', 'Inicio')
-                ->where('pages.0.path', '/')
-                ->where('pages.0.is_system', true));
+                ->component('Panel/Crud/Index')
+                ->has('rows', 4)
+                ->where('rows.0.title', 'Inicio')
+                ->where('rows.0.path', '/')
+                ->where('rows.0.locked', true));
     }
 
     public function test_pages_require_login(): void
@@ -44,7 +44,7 @@ class PanelPagesTest extends TestCase
         $this->actingAs($this->user)->post('/panel/pages', [
             'title' => 'Sobre el taller',
             'slug' => '',
-            'body' => "## Impresión 3D\n\nHago **piezas** a medida.<script>alert(1)</script>",
+            'body' => '<h2>Impresión 3D</h2><p>Hago <strong>piezas</strong> a medida.</p><script>alert(1)</script><p onclick="x()">ok</p>',
             'status' => 'published',
             'seo_title' => '',
             'seo_description' => '',
@@ -63,7 +63,8 @@ class PanelPagesTest extends TestCase
                 ->where('page.seo.title', 'Sobre el taller')
                 ->where('page.body_html', fn (string $html) => str_contains($html, '<h2>Impresión 3D</h2>')
                     && str_contains($html, '<strong>piezas</strong>')
-                    && ! str_contains($html, '<script>')));
+                    && ! str_contains($html, '<script>')
+                    && ! str_contains($html, 'onclick')));
     }
 
     public function test_draft_pages_are_not_public(): void
@@ -109,6 +110,7 @@ class PanelPagesTest extends TestCase
             'status' => 'draft',
             'seo_title' => 'Mi trayectoria',
             'seo_description' => 'Quién soy',
+            'content' => ['heading' => 'Mi', 'heading_highlight' => 'camino'],
         ])->assertSessionHasNoErrors();
 
         $about->refresh();
@@ -116,7 +118,11 @@ class PanelPagesTest extends TestCase
         $this->assertSame('about-me', $about->slug);
         $this->assertSame('published', $about->status->value);
 
-        $this->get('/about-me')->assertInertia(fn (Assert $p) => $p->where('page.seo.title', 'Mi trayectoria'));
+        $this->get('/about-me')->assertInertia(fn (Assert $p) => $p
+            ->where('page.seo.title', 'Mi trayectoria')
+            ->where('page.content.heading', 'Mi')
+            ->where('page.content.heading_highlight', 'camino')
+            ->where('page.content.image.url', '/avatar.png'));
     }
 
     public function test_system_pages_cannot_be_deleted_but_custom_ones_can(): void

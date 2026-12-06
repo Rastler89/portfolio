@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(ImportDataTsxSeeder::class);
+        $this->call([ImportDataTsxSeeder::class, EditableDefaultsSeeder::class]);
 
         User::factory()->create([
             'name' => 'Test User',

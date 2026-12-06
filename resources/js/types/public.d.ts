@@ -21,6 +21,7 @@ export type CmsPage = {
     path: string;
     template: string;
     body_html?: string;
+    content?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     headline: string | null;
     intro: string | null;
     seo: Seo;
@@ -97,6 +98,15 @@ export type Site = {
     };
     social_links: SocialLink[];
     counters: Counter[];
+    contact_email: string | null;
+    menu: MenuLink[];
+};
+
+export type MenuLink = {
+    label: string;
+    icon: string | null;
+    url: string;
+    opens_new_tab: boolean;
 };
 
 export type AuthUser = {

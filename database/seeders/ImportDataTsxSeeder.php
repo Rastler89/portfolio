@@ -137,7 +137,7 @@ class ImportDataTsxSeeder extends Seeder
             'title' => 'Isister',
             'type' => 'web',
             'description' => 'Es un portal web diseñado para centralizar y compartir información sobre la salud de las mascotas. La plataforma permite a los dueños de mascotas registrar y monitorear la salud de sus animales de compañía, incluyendo vacunaciones, visitas al veterinario, dietas, tratamientos, alergias... Una manera para compartir los datos de tu mascota en caso que necesites un cuidador o cambio de veterinario, de una forma simple y dinamica pueda alcanzar a saber todo sobre la mascota.',
-            'cover_media_id' => $this->staticImage('isister.png', 'Isister')?->id,
+            'cover_media_id' => Media::fromStatic('isister.png', 'Isister')?->id,
             'github_url' => null,
             'demo_url' => 'https://isister.org',
             'status' => ContentStatus::Published,
@@ -170,25 +170,5 @@ class ImportDataTsxSeeder extends Seeder
         });
 
         $project->technologies()->sync($technologies->all());
-    }
-
-    private function staticImage(string $path, string $alt): ?Media
-    {
-        $file = public_path($path);
-
-        if (! is_file($file)) {
-            return null;
-        }
-
-        [$width, $height] = getimagesize($file) ?: [null, null];
-
-        return Media::updateOrCreate(['disk' => 'static', 'path' => $path], [
-            'original_name' => basename($path),
-            'mime_type' => mime_content_type($file) ?: null,
-            'size_bytes' => filesize($file),
-            'width' => $width,
-            'height' => $height,
-            'alt' => $alt,
-        ]);
     }
 }

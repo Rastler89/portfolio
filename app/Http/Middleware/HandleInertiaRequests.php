@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\MenuItem;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -57,7 +58,7 @@ class HandleInertiaRequests extends Middleware
      */
     private function site(Request $request): array
     {
-        $settings = SiteSetting::many(['site_name', 'seo', 'social_links', 'counters']);
+        $settings = SiteSetting::many(['site_name', 'seo', 'social_links', 'counters', 'contact_email']);
 
         return [
             'site_name' => $settings['site_name'] ?? config('app.name'),
@@ -70,6 +71,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'social_links' => $settings['social_links'] ?? [],
             'counters' => $settings['counters'] ?? [],
+            'contact_email' => $settings['contact_email'] ?? null,
+            'menu' => MenuItem::where('is_visible', true)->orderBy('sort_order')->get(['label', 'icon', 'url', 'opens_new_tab']),
         ];
     }
 }

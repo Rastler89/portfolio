@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 const Modal = () => {
     return (
@@ -7,7 +7,7 @@ const Modal = () => {
                 <div className="text-center">
                     <div className="mt-2 px-7 py-3">
                         <p className="text-lg text-gray-500">
-                            Mi correo es: <span className="font-bold">rastler89@gmail.com</span>
+                            Mi correo es: <span className="font-bold">{usePage().props.site.contact_email}</span>
                         </p>
                     </div>
                     <div className="mt-4 flex justify-center">

@@ -13,6 +13,7 @@ type Props = {
 
 export default function Home({ page }: Props) {
     // "Contacta conmigo" abre el modal con ?show=true, como en la web original.
+    const c = page?.content ?? {};
     const show = new URLSearchParams(usePage().url.split('?')[1] ?? '').has('show');
 
     return (
@@ -21,7 +22,15 @@ export default function Home({ page }: Props) {
             <TransitionPage />
             <div className="flex h-full min-h-[100vh] bg-gradient-cover bg-no-repeat">
                 <CoverParticles />
-                <Introduction />
+                <Introduction
+                    headline={c.headline ?? ''}
+                    typedPhrases={c.typed_phrases ?? []}
+                    intro={c.intro ?? ''}
+                    image={c.image ?? null}
+                    primaryLabel={c.primary_button_label ?? ''}
+                    primaryUrl={c.primary_button_url ?? '/portfolio'}
+                    contactLabel={c.contact_button_label ?? ''}
+                />
                 {show && <Modal />}
             </div>
         </main>
