@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Panel\Print;
 use App\Http\Controllers\Controller;
 use App\Models\PrintOrder;
 use App\Models\PrintOrderItem;
+use App\Services\Portal\PortalNotifier;
 use App\Services\Print\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class OrderController extends Controller
 {
     use PrintData;
 
-    public function __construct(private readonly OrderService $orders) {}
+    public function __construct(private readonly OrderService $orders, private readonly PortalNotifier $notifier) {}
 
     public function index(Request $request): Response
     {
@@ -65,12 +66,18 @@ class OrderController extends Controller
 
     public function edit(PrintOrder $order): Response
     {
-        $order->load('items');
+        $order->load('items', 'clientUser:id,name,email');
 
         return Inertia::render('Panel/Print/OrderForm', [
             ...$this->catalogs(),
             'order' => [
-                ...$order->only(['id', 'number', 'title', 'channel', 'status', 'billing_status', 'payment_method', 'notes']),
+                ...$order->only(['id', 'number', 'title', 'channel', 'status', 'billing_status', 'payment_method', 'notes', 'client_brief', 'reference_url']),
+                'portal' => [
+                    'requested_by' => $order->clientUser?->only(['name', 'email']),
+                    'quote_sent_at' => $order->quote_sent_at?->toIso8601String(),
+                    'quote_answered_at' => $order->quote_answered_at?->toIso8601String(),
+                    'can_send_quote' => $order->status === 'quote' && $order->client_id !== null && $order->quote_answered_at === null,
+                ],
                 'client_id' => $order->client_id ? (string) $order->client_id : '',
                 'ordered_at' => $order->ordered_at->toDateString(),
                 'due_on' => $order->due_on?->toDateString() ?? '',
@@ -123,6 +130,25 @@ class OrderController extends Controller
         }
 
         return back();
+    }
+
+    /**
+     * Enviar (o reenviar) el presupuesto al cliente para que lo acepte en el portal.
+     */
+    public function sendQuote(PrintOrder $order): RedirectResponse
+    {
+        if ($order->status !== 'quote' || ! $order->client_id || $order->quote_answered_at) {
+            return back()->with('error', 'Solo se puede enviar un presupuesto pendiente de un cliente.');
+        }
+
+        if ((float) $order->total <= 0) {
+            return back()->with('error', 'Pon las piezas y el precio antes de enviar el presupuesto.');
+        }
+
+        $order->forceFill(['quote_sent_at' => now()])->save();
+        $this->notifier->quoteSent($order);
+
+        return back()->with('success', 'Presupuesto enviado. El cliente lo verá en su área.');
     }
 
     public function destroy(PrintOrder $order): RedirectResponse
@@ -188,6 +214,8 @@ class OrderController extends Controller
             'due_on' => $o->due_on?->toDateString(),
             'is_late' => $o->due_on && $o->due_on->isPast() && ! in_array($o->status, ['delivered', 'cancelled'], true),
             'items_count' => $o->items_count,
+            'from_portal' => $o->channel === 'portal',
+            'awaits_client' => $o->awaitsClientAnswer(),
         ];
     }
 }

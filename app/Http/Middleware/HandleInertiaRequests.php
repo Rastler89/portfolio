@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ClientUser;
 use App\Models\MenuItem;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
@@ -43,6 +44,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => fn () => $request->user()?->only('id', 'name', 'email'),
             ],
+            // Persona del cliente que ha entrado en el portal (/clientes).
+            'portal' => fn () => ($u = $request->user('client')) instanceof ClientUser ? [
+                'name' => $u->name,
+                'email' => $u->email,
+                'client' => $u->client?->name,
+            ] : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

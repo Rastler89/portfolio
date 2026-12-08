@@ -4,6 +4,7 @@ Una sola aplicación Laravel 13 + Inertia (React 19, TypeScript) con dos partes:
 
 - **Web pública** (`/`, `/about-me`, `/services`, `/portfolio`, `/project/{slug}`): la antigua web Next.js, ahora renderizada con Inertia SSR y con el contenido en base de datos.
 - **Panel privado** (`/panel`, pendiente): CMS, Impresión 3D, Desarrollo Web y Facturación (Rastler emite las facturas).
+- **Portal de clientes** (`/clientes`): los clientes hacen pedidos de impresión 3D y aceptan presupuestos, siguen sus proyectos web y envían solicitudes que se convierten en tareas.
 
 La única API HTTP es la de gestoría: `/api/office/v1`, autenticada con `X-Api-Key`.
 
@@ -31,6 +32,14 @@ database/seeders/ImportDataTsxSeeder.php   contenido original de data.tsx
 ```
 
 La migración `import_data_tsx_content` carga ese contenido una sola vez en el primer despliegue; después se edita desde el panel.
+
+## Portal de clientes
+
+- Login propio con el guard `client` (tabla `client_users`), separado del panel (`auth:web`). Sin registro: el acceso se da en Panel → Clientes → «Dar acceso», que envía una invitación con enlace firmado para elegir contraseña.
+- **Pedidos 3D**: el cliente pide y se crea un pedido en «Presupuesto» con canal «Portal». Desde el pedido en el panel se envía el presupuesto; el cliente lo acepta («Pendiente») o lo rechaza («Cancelado»).
+- **Solicitudes** (`client_requests`, SOL-AAAA-0001): Panel → Desarrollo web → Solicitudes. Desde cada una se crean tareas del kanban (`dev_tasks.client_request_id`). La solicitud pasa sola a «En curso» al crear tareas y a «Completada» cuando todas están hechas. Hay una conversación por solicitud.
+- El cliente solo ve tareas con «Visible para el cliente», sin horas ni importes.
+- Avisos por email (`App\Services\Portal\PortalNotifier`): necesitan `MAIL_*` configurado; la invitación también se muestra en el panel para copiarla.
 
 ## Desarrollo en local
 

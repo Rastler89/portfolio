@@ -7,6 +7,7 @@ import {
     FileText,
     FolderKanban,
     Globe,
+    Inbox,
     KanbanSquare,
     LayoutDashboard,
     Menu,
@@ -47,6 +48,7 @@ export const navigation: (NavItem | NavGroup)[] = [
         items: [
             { label: 'Proyectos', href: '/panel/dev/projects', icon: FolderKanban },
             { label: 'Tareas', href: '/panel/dev/tasks', icon: KanbanSquare },
+            { label: 'Solicitudes', href: '/panel/requests', icon: Inbox },
         ],
     },
     { label: 'Gastos', href: '/panel/expenses', icon: Receipt },

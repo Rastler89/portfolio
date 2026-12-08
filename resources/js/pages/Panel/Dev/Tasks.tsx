@@ -14,6 +14,9 @@ type Task = {
     priority: string;
     estimate_minutes: number | null;
     is_billable: boolean;
+    is_client_visible: boolean;
+    client_request_id: number | null;
+    request_number: string | null;
     external_url: string | null;
     sort_order: number;
     due_on: string | null;
@@ -66,6 +69,7 @@ function TaskDialog({ task, defaults, props, onClose }: { task: Task | null; def
         estimate_minutes: task?.estimate_minutes ?? '',
         due_on: task?.due_on ?? '',
         is_billable: task?.is_billable ?? true,
+        is_client_visible: task?.is_client_visible ?? true,
         external_url: task?.external_url ?? '',
     });
     const [manual, setManual] = useState('');
@@ -136,6 +140,15 @@ function TaskDialog({ task, defaults, props, onClose }: { task: Task | null; def
                     <input type="checkbox" checked={form.data.is_billable} onChange={(e) => form.setData('is_billable', e.target.checked)} className="accent-secondary" />
                     Facturable al cliente
                 </label>
+                <label className="flex items-center gap-2 text-sm text-slate-300">
+                    <input type="checkbox" checked={form.data.is_client_visible} onChange={(e) => form.setData('is_client_visible', e.target.checked)} className="accent-secondary" />
+                    Visible para el cliente en su área
+                </label>
+                {task?.client_request_id && (
+                    <Link href={`/panel/requests/${task.client_request_id}`} className="block text-sm text-secondary hover:underline">
+                        Viene de la solicitud {task.request_number}
+                    </Link>
+                )}
 
                 {task && (
                     <div className="flex flex-wrap items-end gap-2 rounded-lg bg-white/5 p-3 text-sm">
@@ -291,6 +304,7 @@ export default function Tasks(props: Props) {
                                                 <span className={`rounded-full px-2 py-0.5 ${priorityStyle[t.priority]}`}>{props.priorities[t.priority]}</span>
                                                 <span className="rounded-full bg-white/5 px-2 py-0.5 text-slate-300">{props.types[t.type]}</span>
                                                 {t.due_on && <span className="text-slate-400">{formatDate(t.due_on)}</span>}
+                                                {t.request_number && <span className="rounded-full bg-secondary/20 px-2 py-0.5 text-sky-300">{t.request_number}</span>}
                                                 {t.external_url && (
                                                     <a href={t.external_url} target="_blank" rel="noopener noreferrer" aria-label="Abrir enlace" className="text-slate-400 hover:text-white">
                                                         <ExternalLink size={12} />

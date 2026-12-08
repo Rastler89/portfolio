@@ -3,7 +3,7 @@ import { Button, Card, Field, Input, Textarea } from '@/components/panel/ui';
 import { money } from '@/lib/format';
 import type { MaterialOption, PrinterOption, PrintSettings } from '@/lib/print-cost';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Send, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 
 type Order = {
@@ -22,7 +22,17 @@ type Order = {
     total: number;
     estimated_cost: number;
     items: Piece[];
+    client_brief: string | null;
+    reference_url: string | null;
+    portal: {
+        requested_by: { name: string; email: string } | null;
+        quote_sent_at: string | null;
+        quote_answered_at: string | null;
+        can_send_quote: boolean;
+    };
 };
+
+const dateTime = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 
 type Props = {
     order: Order | null;
@@ -62,7 +72,7 @@ export default function OrderForm({ order, printers, materials, designs, clients
         ordered_at: order?.ordered_at ?? new Date().toISOString().slice(0, 10),
         due_on: order?.due_on ?? '',
         shipping_amount: order?.shipping_amount ?? 0,
-        items: order?.items ?? [emptyPiece(printers, materials, settings)],
+        items: order?.items.length ? order.items : [emptyPiece(printers, materials, settings)],
     });
     const errors = form.errors as Record<string, string>;
     const t = totalsOf(form.data.items, printers, materials, settings, false);
@@ -89,6 +99,22 @@ export default function OrderForm({ order, printers, materials, designs, clients
 
             <form onSubmit={submit} className="grid gap-6 xl:grid-cols-3">
                 <div className="space-y-6 xl:col-span-2">
+                    {order && (order.client_brief || order.portal.requested_by) && (
+                        <Card title="Pedido desde el portal de clientes" className="border-secondary/40!">
+                            {order.portal.requested_by && (
+                                <p className="mb-3 text-sm text-slate-400">
+                                    Lo pidió {order.portal.requested_by.name} ({order.portal.requested_by.email})
+                                </p>
+                            )}
+                            {order.client_brief && <p className="text-sm whitespace-pre-line text-slate-200">{order.client_brief}</p>}
+                            {order.reference_url && (
+                                <a href={order.reference_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-secondary hover:underline">
+                                    Modelo de referencia <ExternalLink size={12} />
+                                </a>
+                            )}
+                        </Card>
+                    )}
+
                     <Card title="Pedido">
                         <div className="grid gap-4 md:grid-cols-2">
                             <Field label="Descripción" htmlFor="title" error={errors.title}>
@@ -168,6 +194,30 @@ export default function OrderForm({ order, printers, materials, designs, clients
                             </Field>
                         </div>
                     </Card>
+
+                    {order && order.client_id && (order.portal.can_send_quote || order.portal.quote_sent_at) && (
+                        <Card title="Presupuesto al cliente">
+                            {order.portal.quote_answered_at ? (
+                                <p className="text-sm text-slate-300">Respondido el {dateTime.format(new Date(order.portal.quote_answered_at))}.</p>
+                            ) : order.portal.quote_sent_at ? (
+                                <p className="mb-3 text-sm text-amber-300">Enviado el {dateTime.format(new Date(order.portal.quote_sent_at))}. Esperando respuesta del cliente.</p>
+                            ) : (
+                                <p className="mb-3 text-sm text-slate-400">Guarda las piezas y el precio y envíalo. El cliente lo acepta o lo rechaza desde su área.</p>
+                            )}
+                            {order.portal.can_send_quote && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    className="w-full"
+                                    disabled={form.isDirty}
+                                    title={form.isDirty ? 'Guarda antes los cambios' : undefined}
+                                    onClick={() => router.post(`/panel/print/orders/${order.id}/send-quote`, {}, { preserveScroll: true })}
+                                >
+                                    <Send size={16} /> {order.portal.quote_sent_at ? 'Reenviar presupuesto' : 'Enviar presupuesto'}
+                                </Button>
+                            )}
+                        </Card>
+                    )}
 
                     {order && (
                         <Button
