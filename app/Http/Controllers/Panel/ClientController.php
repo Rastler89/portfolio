@@ -28,7 +28,7 @@ class ClientController extends ResourceController
 
     protected function query(): Builder
     {
-        return Client::query()->withCount(['printOrders', 'devProjects'])
+        return Client::query()->withCount(['printOrders', 'devProjects', 'portalUsers'])
             ->orderByRaw("type = 'brand' desc")->orderBy('name');
     }
 
@@ -41,6 +41,7 @@ class ClientController extends ResourceController
             ['key' => 'email', 'label' => 'Email'],
             ['key' => 'phone', 'label' => 'Teléfono'],
             ['key' => 'work', 'label' => 'Trabajos'],
+            ['key' => 'portal', 'label' => 'Portal', 'type' => 'link_label'],
         ];
     }
 
@@ -49,6 +50,10 @@ class ClientController extends ResourceController
         return [
             ...$record->only(['name', 'tax_id', 'email', 'phone']),
             'kind' => Client::TYPES[$record->type] ?? $record->type,
+            'portal' => [
+                'href' => route('panel.clients.portal', $record->id, false),
+                'label' => $record->portal_users_count ? "{$record->portal_users_count} con acceso" : 'Dar acceso',
+            ],
             'work' => trim(($record->print_orders_count ? "{$record->print_orders_count} pedidos 3D " : '').($record->dev_projects_count ? "{$record->dev_projects_count} webs" : '')),
         ];
     }

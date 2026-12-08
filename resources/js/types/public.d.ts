@@ -120,6 +120,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             site: Site;
             auth: { user: AuthUser | null };
+            portal: { name: string; email: string; client: string | null } | null;
             flash: { success: string | null; error: string | null };
         };
     }

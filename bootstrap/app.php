@@ -18,9 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // para que las URLs y cookies salgan con https y el host correcto.
         $middleware->trustProxies(at: '*');
 
-        // Sin sesión se va al login del panel; con sesión, el login lleva al panel.
-        $middleware->redirectGuestsTo(fn () => route('panel.login'));
-        $middleware->redirectUsersTo(fn () => route('panel.dashboard'));
+        // Sin sesión se va al login del panel (o del portal de clientes); con
+        // sesión, el login lleva al panel (o al portal).
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('clientes', 'clientes/*') ? route('portal.login') : route('panel.login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('clientes', 'clientes/*') ? route('portal.dashboard') : route('panel.dashboard'));
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

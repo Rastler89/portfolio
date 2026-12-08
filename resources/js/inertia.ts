@@ -1,4 +1,5 @@
 import PanelLayout from '@/layouts/panel-layout';
+import PortalLayout from '@/layouts/portal-layout';
 import PublicLayout from '@/layouts/public-layout';
 
 /**
@@ -11,6 +12,9 @@ export const inertiaOptions = {
         if (name.startsWith('Public/')) return PublicLayout;
         if (name.startsWith('Panel/Auth/')) return null;
         if (name.startsWith('Panel/')) return PanelLayout;
+        // Portal de clientes: cabecera propia; login y contraseña sin layout.
+        if (name.startsWith('Portal/Auth/')) return null;
+        if (name.startsWith('Portal/')) return PortalLayout;
         return null;
     },
     progress: {

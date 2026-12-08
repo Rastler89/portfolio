@@ -32,4 +32,15 @@ class Client extends Model
     {
         return $this->hasMany(DevProject::class);
     }
+
+    /** Personas con acceso al portal de clientes. */
+    public function portalUsers(): HasMany
+    {
+        return $this->hasMany(ClientUser::class);
+    }
+
+    public function requests(): HasMany
+    {
+        return $this->hasMany(ClientRequest::class);
+    }
 }

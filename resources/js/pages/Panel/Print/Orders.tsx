@@ -14,6 +14,8 @@ type OrderCard = {
     due_on: string | null;
     is_late: boolean;
     items_count: number;
+    from_portal: boolean;
+    awaits_client: boolean;
 };
 
 type Props = {
@@ -80,6 +82,12 @@ export default function Orders({ orders, statuses, billing_statuses, showing_all
                                             {o.number}
                                             {o.client ? ` · ${o.client}` : ''}
                                         </p>
+                                        {(o.from_portal || o.awaits_client) && (
+                                            <p className="mt-1 flex flex-wrap gap-1 text-[11px]">
+                                                {o.from_portal && <span className="rounded-full bg-secondary/20 px-2 py-0.5 text-sky-300">Portal</span>}
+                                                {o.awaits_client && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-300">Esperando al cliente</span>}
+                                            </p>
+                                        )}
                                         <div className="mt-2 flex items-center justify-between">
                                             <span className="font-semibold tabular-nums">{money(o.total)}</span>
                                             <button

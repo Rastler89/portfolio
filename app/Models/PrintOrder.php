@@ -32,12 +32,13 @@ class PrintOrder extends Model
         'not_billable' => 'Sin cobro',
     ];
 
-    public const CHANNELS = ['direct' => 'Directo', 'web' => 'Web', 'wallapop' => 'Wallapop', 'etsy' => 'Etsy', 'other' => 'Otro'];
+    public const CHANNELS = ['direct' => 'Directo', 'web' => 'Web', 'wallapop' => 'Wallapop', 'etsy' => 'Etsy', 'portal' => 'Portal de clientes', 'other' => 'Otro'];
 
     protected $fillable = [
         'number', 'title', 'client_id', 'channel', 'status', 'billing_status', 'ordered_at', 'due_on',
         'delivered_at', 'paid_at', 'payment_method', 'shipping_amount', 'subtotal', 'tax_total', 'total',
         'estimated_cost', 'currency', 'notes',
+        'client_user_id', 'client_brief', 'reference_url', 'quote_sent_at', 'quote_answered_at',
     ];
 
     protected function casts(): array
@@ -52,12 +53,27 @@ class PrintOrder extends Model
             'tax_total' => 'decimal:2',
             'total' => 'decimal:2',
             'estimated_cost' => 'decimal:2',
+            'quote_sent_at' => 'datetime',
+            'quote_answered_at' => 'datetime',
         ];
     }
 
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function clientUser(): BelongsTo
+    {
+        return $this->belongsTo(ClientUser::class);
+    }
+
+    /**
+     * Pedido del portal con el presupuesto enviado y pendiente de respuesta.
+     */
+    public function awaitsClientAnswer(): bool
+    {
+        return $this->status === 'quote' && $this->quote_sent_at !== null && $this->quote_answered_at === null;
     }
 
     public function items(): HasMany

@@ -24,7 +24,7 @@ class TaskController extends Controller
         $projectId = $request->integer('project') ?: null;
 
         $tasks = DevTask::query()
-            ->with('project:id,code,name')
+            ->with('project:id,code,name', 'clientRequest:id,number')
             ->withSum('timeEntries as minutes_sum', 'minutes')
             ->when($projectId, fn ($q) => $q->where('dev_project_id', $projectId))
             ->when(! $projectId, fn ($q) => $q->whereHas('project', fn ($p) => $p->whereNotIn('status', ['completed', 'cancelled'])))
@@ -115,6 +115,7 @@ class TaskController extends Controller
             'estimate_minutes' => ['nullable', 'integer', 'min:0'],
             'due_on' => ['nullable', 'date'],
             'is_billable' => ['boolean'],
+            'is_client_visible' => ['boolean'],
             'external_url' => ['nullable', 'url', 'max:255'],
         ], [], ['title' => 'título', 'dev_project_id' => 'proyecto']);
     }
@@ -132,10 +133,11 @@ class TaskController extends Controller
     private function card(DevTask $t): array
     {
         return [
-            ...$t->only(['id', 'dev_project_id', 'title', 'description', 'type', 'status', 'priority', 'estimate_minutes', 'is_billable', 'external_url', 'sort_order']),
+            ...$t->only(['id', 'dev_project_id', 'title', 'description', 'type', 'status', 'priority', 'estimate_minutes', 'is_billable', 'is_client_visible', 'external_url', 'sort_order', 'client_request_id']),
             'due_on' => $t->due_on?->toDateString(),
             'project' => $t->project ? "{$t->project->code} · {$t->project->name}" : null,
             'minutes' => (int) $t->minutes_sum,
+            'request_number' => $t->clientRequest?->number,
         ];
     }
 }
